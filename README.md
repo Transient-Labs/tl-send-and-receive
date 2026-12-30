@@ -71,7 +71,30 @@ Some notes...
 3. Manually verify contract on etherscan through vyper json
 
 ## Adding to TLUniversalDeployer
-Run `cast send --rpc-url <RPC> --ledger 0x7c24805454F7972d36BEE9D139BD93423AA29f3f "addDeployableContract(string,(string,address))" <CONTRACT NAME> "('<VERSION>',<ADDRESS>)"`
+Each registration appends a version to `0x7c24805454F7972d36BEE9D139BD93423AA29f3f`. The newest entry becomes the default for new deployments. Existing clones are unchanged.
+
+### Safe mainnets
+
+Import the matching JSON into Safe Transaction Builder. Check the network and Safe before signing. Each file contains five zero-value calls to `addDeployableContract`, one per implementation in `deployments.json` for `2.2.0`. Submit each batch only once. The factory accepts duplicates, so check existing registrations and queued transactions before proposing a batch.
+
+| Network | Owner Safe | Batch |
+| --- | --- | --- |
+| Ethereum (1) | `0xe6C2ade50207b6c6517C3f6F1d5b83B2453252D4` | [Ethereum](safe/2.2.0/ethereum.json) |
+| Base (8453) | `0x9036870aA2610fde9CE753351919e5b3c70adb2e` | [Base](safe/2.2.0/base.json) |
+| Arbitrum (42161) | `0xcBc1763480c49Efa1B21fbdd0e06a5db7Dce254d` | [Arbitrum](safe/2.2.0/arbitrum.json) |
+
+### EOA networks
+
+Use Bash, Foundry, and jq. Set `SENDER` to the owner address and configure the selected RPC URLs in `.env`. Run a simulation first.
+
+```bash
+./script/register.sh testnets
+./script/register.sh mainnets
+```
+
+`testnets` covers `sepolia`, `arbitrum_sepolia`, `base_sepolia`, `shape_sepolia`, and `robinhood_testnet`. `mainnets` covers only `shape` and `robinhood`. A single alias also works.
+
+After reviewing the output, append `--broadcast` to sign each missing registration with the Trezor. For example, `./script/register.sh shape --broadcast` sends up to five transactions. The script checks chain IDs, deployer ownership, implementation bytecode, and existing versions. It skips matching entries and stops on conflicts or newer versions. If interrupted, check for pending transactions before rerunning.
 
 ## Generating Initialization Calldata for Deploying with CREATE2
 `SendAndReceiveERC1155TL`:
