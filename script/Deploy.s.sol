@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.28;
+pragma solidity 0.8.30;
 
 import "forge-std-1.9.7/Script.sol";
-import {Strings} from "@openzeppelin-contracts-5.0.2/utils/Strings.sol";
+import {Strings} from "@openzeppelin-contracts-5.6.1/utils/Strings.sol";
 
 interface ICreate2Deployer {
     function deploy(uint256 value, bytes32 salt, bytes memory code) external;
@@ -46,6 +46,11 @@ contract Deploy is Script {
             vm.createSelectFork("shape_sepolia");
             vm.broadcast();
             create2Deployer.deploy(0, salt, bytecode);
+
+            // deploy to robinhood testnet
+            vm.createSelectFork("robinhood_testnet");
+            vm.broadcast();
+            create2Deployer.deploy(0, salt, bytecode);
         } else {
             // deploy to eth
             vm.createSelectFork("mainnet");
@@ -64,6 +69,11 @@ contract Deploy is Script {
 
             // deploy to shape
             vm.createSelectFork("shape");
+            vm.broadcast();
+            create2Deployer.deploy(0, salt, bytecode);
+
+            // deploy to robinhood
+            vm.createSelectFork("robinhood");
             vm.broadcast();
             create2Deployer.deploy(0, salt, bytecode);
         }
